@@ -109,11 +109,14 @@ JOIN "registrations" ON "registrations"."event_id" = "events"."id"
 JOIN "venue" ON "venue"."id" = "events"."venue_id"
 JOIN "payments" ON "registrations"."id" = "payments"."registration_id"
 WHERE "payments"."status" = "completed"
-GROUP BY "events"."title";
+GROUP BY "events"."id"
+ORDER BY "events"."title";
 
 
 -- view for upcoming events
-
+CREATE VIEW "upcoming_events" AS
+SELECT * FROM "events" 
+WHERE starts_at >= CURRENT_TIMESTAMP;
 
 
 -- ************************ TRIGGERS ***************************
