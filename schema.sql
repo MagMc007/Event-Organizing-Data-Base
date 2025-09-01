@@ -1,3 +1,5 @@
+-- ************************** TABLES *****************************
+
 -- Table for users 
 CREATE TABLE people (
     "id" INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,7 +40,7 @@ CREATE TABLE registrations (
     "event_id" INTEGER,
     FOREIGN KEY ("user_id") REFERENCES people("id") ON DELETE CASCADE,
     FOREIGN KEY ("event_id") REFERENCES events("id") ON DELETE CASCADE, 
-    UNIQUE("user_id", "event_id") -- prevents person for registering again
+    UNIQUE("user_id", "event_id") -- prevent a person for registering again
 );
 
 -- Table for payments
@@ -49,3 +51,36 @@ CREATE TABLE payments (
     "status" TEXT NOT NULL CHECK ("status" IN ('pending', 'completed', 'refunded')),
     FOREIGN KEY ("registration_id") REFERENCES registrations("id") ON DELETE CASCADE
 );
+
+-- *******************  INDEXES  *************************
+
+-- People table
+
+CREATE INDEX "idx_people_name" ON "people" ("first_name", "last_name"); 
+-- Helps search by first_name or full_name
+
+-- Events table
+
+CREATE INDEX "idx_events_venue_organizer" ON "events" ("venue_id", "organizer_id"); 
+-- Speeds up queries filtering by both venue and organizer
+CREATE INDEX "idx_events_organizer" ON "events" ("organizer_id"); 
+-- Speeds up queries filtering by a single organizer
+CREATE INDEX "idx_events_venue" ON "events" ("venue_id"); 
+-- Speeds up queries filtering by a single venue
+
+
+-- Registrations table
+
+CREATE INDEX "idx_registrations_user_event" ON "registrations" ("user_id", "event_id"); 
+-- Speeds up queries of events a user is registered for
+CREATE INDEX "idx_registrations_event" ON "registrations" ("event_id"); 
+-- Speeds up queries of users registered for a specific event
+
+-- Payments table
+
+CREATE INDEX "idx_payments_registration_status" ON "payments" ("registration_id", "status"); 
+-- Speeds up queries for a registration with specific payment status
+CREATE INDEX "idx_payments_status" ON "payments" ("status"); 
+-- Speeds up queries filtering payments by status alone
+CREATE INDEX "idx_payments_amount" ON "payments" ("amount"); 
+-- Speeds up queries filtering payments by amount
