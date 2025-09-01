@@ -55,6 +55,7 @@ CREATE TABLE payments (
 -- Table for cancelled seats from events
 CREATE TABLE cancelled_registration (
     "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "payment_id" INTEGER,
     "user_id" INTEGER,
     "event_id" INTEGER,
     "cancelled_at" DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -129,22 +130,32 @@ WHERE starts_at >= CURRENT_TIMESTAMP;
 
 -- ************************ TRIGGERS ***************************
 
--- triggers when capacity of venue is exceeded
-
 -- to make sure capacity of venue is not exceeded
+
 CREATE TRIGGER "limit_capacity"
 BEFORE INSERT ON "payments"
 BEGIN
-    SELECT 
-        CASE 
-            WHEN (SELECT COUNT(*) FROM "payments" p
-                  JOIN "events" e ON p."event_id" = e."id"
-                  JOIN "venue" v ON e.venue_id = v."id"
-                  WHERE e.id = NEW.event_id) >= 
+    SELECT
+        CASE
+            WHEN (SELECT COUNT(*) 
+                  FROM "payments" AS p
+                  JOIN "registrations" AS r ON p."registration_id" = r."id"
+                  JOIN "events" AS e ON r."event_id" = e."id"
+                  JOIN "venue" AS v ON e."venue_id" = v."id"
+                  WHERE e."id" = (
+                    SELECT r2."event_id" 
+                    FROM "registrations" AS r2 
+                    WHERE r2."id" = NEW."registration_id")
+                 )
+                  >= 
                  (
-                  SELECT v.capacity FROM events e
-                  JOIN "venue" v ON e."venue_id" = v."id"
-                  WHERE e."id" = NEW."event_id")
+                  SELECT v."capacity"
+                  FROM "events" AS e
+                  JOIN "venue" AS v ON e."venue_id" = v."id"
+                  WHERE e."id" = (SELECT r2."event_id" 
+                                 FROM "registrations" AS r2 
+                                 WHERE r2."id" = NEW."registration_id")
+                 )
             THEN RAISE(ABORT, 'Venue capacity exceeded')
         END;
 END;
@@ -178,6 +189,6 @@ BEGIN
                     (e."ends_at" BETWEEN NEW."starts_at" AND NEW."ends_at")
                 )
             )
-            THEN RAISE(ABORT, 'Venue Occupied: EVENT TIME CONFLIT')
+            THEN RAISE(ABORT, 'Venue Occupied: EVENT TIME CONFLICT')
         END;
 END;
