@@ -52,6 +52,14 @@ CREATE TABLE payments (
     FOREIGN KEY ("registration_id") REFERENCES registrations("id") ON DELETE CASCADE
 );
 
+-- Table for cancelled seats from events
+CREATE TABLE cancelled_registration (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "user_id" INTEGER,
+    "event_id" INTEGER,
+    "cancelled_at" DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- *******************  INDEXES  *************************
 
 -- People table
@@ -120,3 +128,9 @@ WHERE starts_at >= CURRENT_TIMESTAMP;
 
 
 -- ************************ TRIGGERS ***************************
+
+-- triggers when capacity of venue is exceeded
+
+
+
+
