@@ -95,6 +95,10 @@ JOIN "registrations" ON "user_id" = "people"."id"
 JOIN "events" ON "event_id" = "events"."id"
 ORDER BY "events"."title", "first_name";
 
--- 
-
+-- view for all the payment status of people
+CREATE VIEW "people_payment_status" AS
+SELECT "first_name", "last_name", "phone", "payments"."status" FROM "people"
+JOIN "registrations" ON "people"."id" = "registrations"."user_id"
+JOIN "payments" ON "registrations"."id" = "payments"."registration_id"
+ORDER BY "first_name";
 -- ************************ TRIGGERS ***************************
