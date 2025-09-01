@@ -101,4 +101,19 @@ SELECT "first_name", "last_name", "phone", "payments"."status" FROM "people"
 JOIN "registrations" ON "people"."id" = "registrations"."user_id"
 JOIN "payments" ON "registrations"."id" = "payments"."registration_id"
 ORDER BY "first_name";
+
+-- view for payment summary per event
+CREATE VIEW "event_payment_review" AS
+SELECT "events"."title", "venue"."location", SUM("payments"."amount") FROM "events"
+JOIN "registrations" ON "registrations"."event_id" = "events"."id"
+JOIN "venue" ON "venue"."id" = "events"."venue_id"
+JOIN "payments" ON "registrations"."id" = "payments"."registration_id"
+WHERE "payments"."status" = "completed"
+GROUP BY "events"."title";
+
+
+-- view for upcoming events
+
+
+
 -- ************************ TRIGGERS ***************************
