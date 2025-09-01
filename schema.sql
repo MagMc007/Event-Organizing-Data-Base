@@ -131,6 +131,53 @@ WHERE starts_at >= CURRENT_TIMESTAMP;
 
 -- triggers when capacity of venue is exceeded
 
+-- to make sure capacity of venue is not exceeded
+CREATE TRIGGER "limit_capacity"
+BEFORE INSERT ON "payments"
+BEGIN
+    SELECT 
+        CASE 
+            WHEN (SELECT COUNT(*) FROM "payments" p
+                  JOIN "events" e ON p."event_id" = e."id"
+                  JOIN "venue" v ON e.venue_id = v."id"
+                  WHERE e.id = NEW.event_id) >= 
+                 (
+                  SELECT v.capacity FROM events e
+                  JOIN "venue" v ON e."venue_id" = v."id"
+                  WHERE e."id" = NEW."event_id")
+            THEN RAISE(ABORT, 'Venue capacity exceeded')
+        END;
+END;
 
 
+-- to do cancellations for refunds
+CREATE TRIGGER "cancelled_logs" 
+AFTER DELETE ON "payments"
+BEGIN
+    INSERT INTO cancelled_registration ("payment_id", "user_id", "event_id")
+    SELECT OLD."id", r."user_id", r."event_id"
+    FROM registrations r
+    WHERE r."id" = OLD."registration_id";
+END;
 
+ 
+-- prevent event overlap at the same venue and time
+
+CREATE TRIGGER "check_overlap"
+BEFORE INSERT ON "events"
+BEGIN
+    SELECT 
+        CASE
+            WHEN (
+                SELECT 1 FROM "events" e
+                WHERE e."venue_id" = NEW."venue_id" AND 
+                (
+                    (NEW."starts_at" BETWEEN e."starts_at" AND e."ends_at") OR
+                    (NEW."ends_at" BETWEEN e."starts_at" AND e."ends_at") OR 
+                    (e."starts_at" BETWEEN NEW."starts_at" AND NEW."ends_at") OR
+                    (e."ends_at" BETWEEN NEW."starts_at" AND NEW."ends_at")
+                )
+            )
+            THEN RAISE(ABORT, 'Venue Occupied: EVENT TIME CONFLIT')
+        END;
+END;
