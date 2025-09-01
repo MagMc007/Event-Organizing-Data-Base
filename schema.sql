@@ -113,11 +113,11 @@ ORDER BY "first_name";
 
 -- view for payment summary per event
 CREATE VIEW "event_payment_review" AS
-SELECT "events"."title", "venue"."location", SUM("payments"."amount") FROM "events"
+SELECT "events"."title", "venue"."location", SUM("payments"."amount") as income FROM "events"
 JOIN "registrations" ON "registrations"."event_id" = "events"."id"
 JOIN "venue" ON "venue"."id" = "events"."venue_id"
 JOIN "payments" ON "registrations"."id" = "payments"."registration_id"
-WHERE "payments"."status" = "completed"
+WHERE "payments"."status" = 'completed'
 GROUP BY "events"."id"
 ORDER BY "events"."title";
 

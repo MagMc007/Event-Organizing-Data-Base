@@ -98,3 +98,42 @@ INSERT INTO "payments" ("registration_id", "amount", "status") VALUES
 
 -- ******************************** QUERIES **************************
 
+-- list all people with their role
+SELECT "first_name", "last_name", "role" FROM people;
+
+-- display all upcoming events
+SELECT * FROM "upcoming_events";
+
+-- all events and where they take place
+SELECT e."title" AS event, v."name" as venue FROM events e
+JOIN "venue" v ON v."id" = e."venue_id";
+
+-- all registrations with users name and events title
+SELECT p."first_name", p."last_name", e."title", p."role" FROM "people" p
+JOIN "registrations" r ON r."user_id" = "p".id
+JOIN "events" e ON e."id" = r."event_id"
+ORDER BY p."first_name";
+
+-- numer of registrations per event
+SELECT e.title as event, COUNT(*) as reg_per_event FROM "registrations" r
+JOIN "events" e ON e."id" = r."event_id"
+GROUP BY e.id;
+
+-- top 3 events with most income
+SELECT "title", "income" FROM "event_payment_review" 
+ORDER BY "income" DESC
+LIMIT 3;
+
+
+-- events with no registrations
+SELECT e."title" FROM events e
+LEFT JOIN "registrations" r ON r."event_id" = e."id"
+WHERE r."id" IS NULL;
+
+
+-- average price per event
+SELECT e."title", AVG(p."amount") AS avg_ticket_price
+FROM "events" e
+JOIN registrations r ON r."event_id" = e."id"
+JOIN payments p ON r."id" = p."registration_id"
+GROUP BY e."id";
