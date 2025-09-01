@@ -84,3 +84,17 @@ CREATE INDEX "idx_payments_status" ON "payments" ("status");
 -- Speeds up queries filtering payments by status alone
 CREATE INDEX "idx_payments_amount" ON "payments" ("amount"); 
 -- Speeds up queries filtering payments by amount
+
+
+-- ************************ VIEWS *****************************
+
+-- view for all people registered for an event ordered by event and the peoples name
+CREATE VIEW "view_people_in_event" AS
+SELECT "first_name","last_name", "phone", "events"."title" FROM "people" 
+JOIN "registrations" ON "user_id" = "people"."id"
+JOIN "events" ON "event_id" = "events"."id"
+ORDER BY "events"."title", "first_name";
+
+-- 
+
+-- ************************ TRIGGERS ***************************
